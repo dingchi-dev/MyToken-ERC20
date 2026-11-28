@@ -1,4 +1,7 @@
-# MyToken — 手写 ERC20 合约（不依赖 OpenZeppelin）
+﻿# MyToken — 手写 ERC20 合约（不依赖 OpenZeppelin）
+
+[![CI](https://github.com/dc3357371337-ux/MyToken-ERC20/actions/workflows/test.yml/badge.svg)](https://github.com/dc3357371337-ux/MyToken-ERC20/actions/workflows/test.yml)
+
 
 一个**从零手写**的 ERC20 代币实现，刻意不使用 OpenZeppelin，目的是对照 [EIP-20](https://eips.ethereum.org/EIPS/eip-20) 规范逐个函数读代码、理解边界条件。
 
