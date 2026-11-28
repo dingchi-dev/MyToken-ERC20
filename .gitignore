@@ -12,3 +12,6 @@ broadcast/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# 模板文件需要保留
+!.env.example
