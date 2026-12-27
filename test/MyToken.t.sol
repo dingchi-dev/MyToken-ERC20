@@ -55,8 +55,8 @@ contract MyTokenTest is Test {
     function test_TransferEmitsEvent() public {
         uint256 amount = 1 * ONE;
 
-        // 依次是：from 是否校验、to 是否校验、是否校验 data、是否校验 emitter
-        vm.expectEmit(true, true, false, true);
+        // 四个布尔值依次控制 topic1、topic2、topic3、data。最后传入期望的事件合约。
+        vm.expectEmit(true, true, false, true, address(token));
         emit Transfer(address(this), alice, amount);
 
         token.transfer(alice, amount);
@@ -80,7 +80,7 @@ contract MyTokenTest is Test {
     //////////////////////////////////////////////////////////////*/
 
     function test_ApproveSetsAllowance() public {
-        vm.expectEmit(true, true, false, true);
+        vm.expectEmit(true, true, false, true, address(token));
         emit Approval(address(this), alice, 500 * ONE);
 
         token.approve(alice, 500 * ONE);
@@ -121,7 +121,7 @@ contract MyTokenTest is Test {
                                  fuzz 测试
     //////////////////////////////////////////////////////////////*/
 
-    /// @dev fuzz 会自动喂几千个随机 amount，跑一次等于手工写几千个用例
+    /// @dev 默认生成 256 个输入，bound 把输入限制到合法余额范围。
     function testFuzz_TransferKeepsTotalSupply(uint96 rawAmount) public {
         uint256 amount = bound(uint256(rawAmount), 0, INITIAL * ONE);
 

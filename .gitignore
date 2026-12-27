@@ -7,6 +7,10 @@ broadcast/
 .env
 .env.*
 
+# 覆盖率报告
+/lcov.info
+/coverage/
+
 # 编辑器与系统
 .idea/
 .vscode/
