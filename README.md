@@ -15,7 +15,9 @@
 
 先安装 [Foundry](https://getfoundry.sh/introduction/installation/) 和 [Node.js](https://nodejs.org/) 24。已有环境可用 `forge --version`、`anvil --version` 和 `node --version` 检查。首次安装依赖及编译器需要联网。
 
-**在仓库根目录**打开 PowerShell 或其他终端，执行以下命令。
+**在 Windows 上**，下载或克隆完整仓库后，双击 [web/start.cmd](web/start.cmd)。首次会在 `web` 目录安装前端依赖。运行期间请保留窗口。
+
+如果你更喜欢**命令行**，请在仓库根目录打开 PowerShell 或其他终端，执行以下命令。
 
 ```sh
 cd web

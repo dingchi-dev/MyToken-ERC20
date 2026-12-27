@@ -8,7 +8,7 @@ Move a token between three local accounts and watch balances, allowances and eve
 
 ## Start the lab
 
-Install [Foundry](https://getfoundry.sh/introduction/installation/) and [Node.js](https://nodejs.org/) 24. The first installation needs internet access for npm packages and Solidity 0.8.28. Run these commands in the project root.
+Install [Foundry](https://getfoundry.sh/introduction/installation/) and [Node.js](https://nodejs.org/) 24. The first installation needs internet access for npm packages and Solidity 0.8.28. On Windows, double-click [web/start.cmd](web/start.cmd) for automatic setup. Alternatively, run these commands in the project root.
 
 ```sh
 cd web
