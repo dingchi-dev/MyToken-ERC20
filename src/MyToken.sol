@@ -3,7 +3,7 @@ pragma solidity 0.8.28;
 
 /// @title MyToken —— 手写 ERC20，用于教学
 /// @notice 刻意不依赖 OpenZeppelin，每个函数都保持最小实现，方便对照 EIP-20 规范阅读
-/// @dev 与标准 ERC20 的差异：没有实现 name()/symbol() 的返回值注释、没有 permit、没有 hook
+/// @dev 固定供应量。无限额度不递减是本项目的约定，EIP-20 不要求这一行为。
 contract MyToken {
     /*//////////////////////////////////////////////////////////////
                                  状态变量
@@ -31,7 +31,7 @@ contract MyToken {
                                  自定义错误
     //////////////////////////////////////////////////////////////*/
 
-    // 用 custom error 比 require 字符串省 gas，且能带参数，链上排查更方便
+    // 自定义错误可携带结构化参数。具体开销在 test/ErrorGas.t.sol 中对照。
     error InsufficientBalance(address from, uint256 balance, uint256 needed);
     error InsufficientAllowance(address owner, address spender, uint256 allowed, uint256 needed);
     error InvalidAddress();
@@ -58,7 +58,7 @@ contract MyToken {
     }
 
     /// @notice 授权 spender 可以花自己最多 value 个最小单位
-    /// @dev 注意：标准允许直接覆盖额度，这里照做；生产项目常需要 increaseAllowance 防抢跑
+    /// @dev 再次授权会覆盖额度。切换非零额度时，客户端可先设为零并等待确认。
     function approve(address spender, uint256 value) external returns (bool) {
         if (spender == address(0)) revert InvalidAddress();
 

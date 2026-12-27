@@ -1,6 +1,7 @@
 name: CI
 
-permissions: {}
+permissions:
+  contents: read
 
 on:
   push:
@@ -9,27 +10,62 @@ on:
 
 jobs:
   check:
-    name: Foundry project
+    name: Contract · Foundry 1.9
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           persist-credentials: false
-          submodules: recursive
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: v1.9.0
+      - run: forge --version
+      - run: forge fmt --check
+      - run: forge build --sizes
+      - run: forge test -vvv
+      - name: Missing deployer must stop before broadcast
+        run: |
+          if env -u DEPLOYER DEPLOY_CHAIN_ID=11155111 forge script script/Deploy.s.sol:DeployMyToken --offline --chain 11155111 > check.log 2>&1; then
+            echo "Unexpected success without DEPLOYER"
+            exit 1
+          fi
+          grep -F 'environment variable "DEPLOYER" not found' check.log
+      - name: Collect gas and coverage reports
+        run: |
+          set -o pipefail
+          forge test --match-contract ErrorGasTest -vv | tee error-gas.txt
+          forge test --match-contract '^(EdgesTest|MyTokenTest)$' --gas-report > token-gas.txt
+          forge coverage --exclude-tests --report summary --report lcov
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mytoken-reports
+          if-no-files-found: error
+          path: |
+            error-gas.txt
+            token-gas.txt
+            lcov.info
 
-      - name: Install Foundry
-        uses: foundry-rs/foundry-toolchain@v1
-
-      - name: Show Forge version
-        run: forge --version
-
-      - name: Run Forge fmt
-        run: forge fmt --check
-
-      - name: Run Forge build
-        run: forge build --sizes
-
-      - name: Run Forge tests
-        run: forge test -vvv
+  web:
+    name: Web · Node 24 + Anvil
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: v1.9.0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - name: Browser test with disposable Anvil
+        run: CHROME_BIN="$(command -v google-chrome)" npm test
